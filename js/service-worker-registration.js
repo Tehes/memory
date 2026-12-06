@@ -79,7 +79,9 @@ async function registerServiceWorker(serviceWorkerVersion) {
 		);
 
 		// check for updates immediately
-		registration.update();
+		registration.update().catch((error) => {
+			console.log("Service Worker update check failed:", error);
+		});
 
 		console.log(
 			`Service Worker registered for project "${PROJECT_SLUG}" with scope:`,
