@@ -4,13 +4,17 @@
     "description": "A simple memory matching game",
     "icons": [
         {
-            "src": "assets/app-icon/app-icon.png",
+            "src": "icons/favicon.svg",
+            "type": "image/svg+xml",
+            "sizes": "any"
+        },
+        {
+            "src": "icons/180x180.png",
             "type": "image/png",
             "sizes": "180x180"
         }
     ],
     "start_url": "index.html",
-    "scope": "./",
     "background_color": "#ddd",
     "display": "standalone",
     "orientation": "any",

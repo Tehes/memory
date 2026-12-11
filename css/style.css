@@ -108,7 +108,7 @@ a:visited {
 
 a:hover,
 a:active {
-    color: hsl(201.16, 98.1%, 41.37%);
+    color: var(--card-stripe-dark);
 }
 
 input,
@@ -317,9 +317,9 @@ GAME GRID & CARDS
     z-index: 2;
     background: repeating-linear-gradient(-45deg,
             var(--card-stripe-light),
-            var(--card-stripe-light) 10px,
-            var(--card-stripe-dark) 10px,
-            var(--card-stripe-dark) 20px);
+            var(--card-stripe-light) 12.5%,
+            var(--card-stripe-dark) 12.5%,
+            var(--card-stripe-dark) 25%);
 }
 
 .back {
