@@ -15,7 +15,6 @@
         }
     ],
     "start_url": "./",
-    "id": "/memory/index.html",
     "background_color": "#ddd",
     "display": "standalone",
     "orientation": "any",
