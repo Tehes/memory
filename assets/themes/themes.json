@@ -1,0 +1,74 @@
+{
+	"fruits-and-vegetables": {
+		"label": "Fruits & Vegetables",
+		"credit": {
+			"label": "Flaticon",
+			"url": "https://www.flaticon.com/packs/fruits-and-vegetables-14"
+		},
+		"motifs": [
+			"apple",
+			"avocado",
+			"banana",
+			"bell-pepper",
+			"cabbage",
+			"cauliflower",
+			"cherry",
+			"grapes",
+			"kiwi",
+			"orange",
+			"pineapple",
+			"pumpkin",
+			"strawberry",
+			"tomato",
+			"watermelon"
+		]
+	},
+	"halloween": {
+		"label": "Halloween",
+		"credit": {
+			"label": "SVG Repo",
+			"url": "https://www.svgrepo.com/collection/halloween-scary-vectors/"
+		},
+		"motifs": [
+			"bat",
+			"broomstick",
+			"cauldron",
+			"death",
+			"eyeball",
+			"ghost",
+			"gravestone",
+			"hand",
+			"hat",
+			"mummy",
+			"owl",
+			"pumpkin",
+			"skeleton",
+			"spider",
+			"vampire"
+		]
+	},
+	"animals": {
+		"label": "Animals",
+		"credit": {
+			"label": "SVG Repo",
+			"url": "https://www.svgrepo.com/collection/animal-outlined-sepia-icons/"
+		},
+		"motifs": [
+			"bat",
+			"camel",
+			"chameleon",
+			"cobra",
+			"crab",
+			"elk",
+			"octopus",
+			"ostrich",
+			"panda",
+			"pelican",
+			"raccoon",
+			"squirrel",
+			"toucan",
+			"turtle",
+			"whale"
+		]
+	}
+}

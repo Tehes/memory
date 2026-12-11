@@ -8,85 +8,10 @@ import { initServiceWorker } from "./service-worker-registration.js";
 Variables
 ---------------------------------------------------------------------------------------------------*/
 const USE_SERVICE_WORKER = true; // enable or disable SW for this project
-const SERVICE_WORKER_VERSION = "2026-12-11-v1"; // bump to force new SW and new cache
+const SERVICE_WORKER_VERSION = "2026-12-11-v2"; // bump to force new SW and new cache
 const AUTO_RELOAD_ON_SW_UPDATE = true; // reload page once after an update
 const PAIR_VIEW_TIME_MS = 500;
 const VICTORY_COLUMN_DELAY_MS = 120;
-
-const THEMES = {
-	"fruits-and-vegetables": {
-		label: "Fruits & Vegetables",
-		credit: {
-			label: "Flaticon",
-			url: "https://www.flaticon.com/packs/fruits-and-vegetables-14",
-		},
-		motifs: [
-			"apple",
-			"avocado",
-			"banana",
-			"bell-pepper",
-			"cabbage",
-			"cauliflower",
-			"cherry",
-			"grapes",
-			"kiwi",
-			"orange",
-			"pineapple",
-			"pumpkin",
-			"strawberry",
-			"tomato",
-			"watermelon",
-		],
-	},
-	halloween: {
-		label: "Halloween",
-		credit: {
-			label: "SVG Repo",
-			url: "https://www.svgrepo.com/collection/halloween-scary-vectors/",
-		},
-		motifs: [
-			"bat",
-			"broomstick",
-			"cauldron",
-			"death",
-			"eyeball",
-			"ghost",
-			"gravestone",
-			"hand",
-			"hat",
-			"mummy",
-			"owl",
-			"pumpkin",
-			"skeleton",
-			"spider",
-			"vampire",
-		],
-	},
-	animals: {
-		label: "Animals",
-		credit: {
-			label: "SVG Repo",
-			url: "https://www.svgrepo.com/collection/animal-outlined-sepia-icons/",
-		},
-		motifs: [
-			"bat",
-			"camel",
-			"chameleon",
-			"cobra",
-			"crab",
-			"elk",
-			"octopus",
-			"ostrich",
-			"panda",
-			"pelican",
-			"raccoon",
-			"squirrel",
-			"toucan",
-			"turtle",
-			"whale",
-		],
-	},
-};
 
 const game = {
 	playerNum: 1,
@@ -101,6 +26,7 @@ const game = {
 	roundId: 0,
 };
 
+let themes;
 let isInitialized = false;
 
 /* --------------------------------------------------------------------------------------------------
@@ -146,7 +72,7 @@ function shuffle(array) {
 
 function changeTheme(event) {
 	const theme = event.target.value;
-	if (!Object.hasOwn(THEMES, theme)) {
+	if (!Object.hasOwn(themes, theme)) {
 		return;
 	}
 
@@ -162,7 +88,7 @@ function changeTheme(event) {
 }
 
 function updateThemeCredit() {
-	const source = THEMES[game.theme].credit;
+	const source = themes[game.theme].credit;
 	ui.creditLink.textContent = source.label;
 	ui.creditLink.href = source.url;
 	ui.creditLink.title = source.label;
@@ -201,7 +127,7 @@ function loadStoredMoves() {
 
 function createCards() {
 	const fragment = document.createDocumentFragment();
-	const cardCount = THEMES[game.theme].motifs.length * 2;
+	const cardCount = themes[game.theme].motifs.length * 2;
 	for (let index = 0; index < cardCount; index += 1) {
 		const card = ui.cardTemplate.content.firstElementChild.cloneNode(true);
 		card.id = String(index + 1);
@@ -213,7 +139,7 @@ function createCards() {
 }
 
 function assignMotifs() {
-	const themeMotifs = THEMES[game.theme].motifs;
+	const themeMotifs = themes[game.theme].motifs;
 	const motifs = shuffle(themeMotifs.concat(themeMotifs));
 	game.cards = motifs.map((motif) => ({ motif, matched: false }));
 
@@ -346,7 +272,7 @@ async function reset() {
 }
 
 function solve() {
-	if (game.isResetting) {
+	if (!ui.cards || game.isResetting) {
 		return;
 	}
 
@@ -391,22 +317,39 @@ function isFinished() {
 Initialization
 ---------------------------------------------------------------------------------------------------*/
 
-function init() {
+async function init() {
 	if (isInitialized) {
 		return;
 	}
 	isInitialized = true;
 
+	initServiceWorker({
+		useServiceWorker: USE_SERVICE_WORKER,
+		serviceWorkerVersion: SERVICE_WORKER_VERSION,
+		autoReloadOnSwUpdate: AUTO_RELOAD_ON_SW_UPDATE,
+	});
+
+	try {
+		const response = await fetch("./assets/themes/themes.json");
+		if (!response.ok) {
+			throw new Error(`Theme data returned status ${response.status}.`);
+		}
+		themes = await response.json();
+	} catch (error) {
+		console.error("Could not load Memory themes.", error);
+		return;
+	}
+
 	try {
 		const storedTheme = localStorage.getItem("memory_theme");
-		if (Object.hasOwn(THEMES, storedTheme)) {
+		if (Object.hasOwn(themes, storedTheme)) {
 			game.theme = storedTheme;
 		}
 	} catch (error) {
 		console.warn("Could not load the saved theme.", error);
 	}
 
-	Object.entries(THEMES).forEach(([theme, config]) => {
+	Object.entries(themes).forEach(([theme, config]) => {
 		const option = document.createElement("option");
 		option.value = theme;
 		option.textContent = config.label;
@@ -424,12 +367,6 @@ function init() {
 	createCards();
 	assignMotifs();
 	renderScores();
-
-	initServiceWorker({
-		useServiceWorker: USE_SERVICE_WORKER,
-		serviceWorkerVersion: SERVICE_WORKER_VERSION,
-		autoReloadOnSwUpdate: AUTO_RELOAD_ON_SW_UPDATE,
-	});
 }
 
 /* --------------------------------------------------------------------------------------------------

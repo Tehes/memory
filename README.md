@@ -16,7 +16,7 @@ Memory is a browser-based version of the classic matching game: turn over two ca
 - **Animated cards:** Cards flip to reveal their motifs, and matching pairs stay face up.
 - **Responsive design & dark mode:** Play on phones, tablets, or desktop browsers, with colors that follow your system
   preference.
-- **Offline play:** Previously loaded files and themes can be used offline through the Service Worker.
+- **Offline play:** The Service Worker prepares all themes during the first online visit.
 
 ---
 
@@ -56,21 +56,19 @@ project folder with a static server such as VS Code's Live Server and open `inde
 ├── js/
 │   ├── app.js           # Module entry point, game logic, move counter, and storage
 │   └── service-worker-registration.js  # Service Worker registration and updates
-├── service-worker.js    # Dynamic caching for offline use
+├── service-worker.js    # Install-time and runtime caching for offline use
 ├── icons/              # Browser favicons
 ├── svg/                # Footer social icons
 └── assets/
-    └── themes/          # SVG card motifs and source references
+    └── themes/          # Shared theme data, SVG card motifs, and source references
 ```
 
-Themes and their motif lists are defined in `THEMES` in `js/app.js`. Each active theme contains 15 motifs,
-loaded from `assets/themes/<theme>/<motif>.svg`.
+The game and Service Worker share `assets/themes/themes.json`. Each theme contains 15 motifs, loaded from
+`assets/themes/<theme>/<motif>.svg`.
 
-The Service Worker is enabled in `js/app.js` and caches files dynamically after it takes control of the page. After
-the first online visit, wait for registration and reload normally, then open each theme you want to use offline.
-Only previously loaded URLs are available offline; no asset list is maintained. Service Workers require HTTPS or
-localhost, and registration is intentionally skipped on GitHub Pages user root URLs. Bump `SERVICE_WORKER_VERSION`
-in `js/app.js` with each subsequent code commit.
+During installation, the Service Worker caches both entry URLs, the local app files, and every theme's motifs. Once
+installation has completed, all themes work offline from either entry URL. On iOS, open the installed Home Screen app
+online once so it can fill its own cache.
 
 ---
 

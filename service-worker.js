@@ -27,6 +27,20 @@ const PROJECT_SLUG = getProjectSlugFromSW();
 const VERSION = new URL(self.location).searchParams.get("v") || "default";
 const CACHE_PREFIX = `${PROJECT_SLUG}-cache-`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
+const THEMES_URL = new URL("assets/themes/themes.json", self.registration.scope);
+const OFFLINE_FILES = [
+	"./",
+	"index.html",
+	"css/style.css",
+	"js/app.js",
+	"js/service-worker-registration.js",
+	"manifest.json",
+	"icons/favicon.svg",
+	"icons/favicon.png",
+	"icons/180x180.png",
+	"svg/threads.svg",
+	"svg/github.svg",
+];
 
 // Define allowed origins for caching
 const ALLOWED_ORIGINS = new Set([
@@ -36,8 +50,24 @@ const ALLOWED_ORIGINS = new Set([
 	// add more if needed
 ]);
 
-self.addEventListener("install", () => {
-	self.skipWaiting();
+async function cacheOfflineFiles() {
+	const response = await fetch(THEMES_URL, { cache: "reload" });
+	if (!response.ok) {
+		throw new Error(`Theme data returned status ${response.status}.`);
+	}
+	const themes = await response.json();
+	const motifs = Object.entries(themes).flatMap(([theme, config]) =>
+		config.motifs.map((motif) => `assets/themes/${theme}/${motif}.svg`)
+	);
+	const requests = [...OFFLINE_FILES, ...motifs].map((path) =>
+		new Request(new URL(path, self.registration.scope), { cache: "reload" })
+	);
+	const cache = await caches.open(CACHE_NAME);
+	await cache.addAll([THEMES_URL.href, ...requests]);
+}
+
+self.addEventListener("install", (event) => {
+	event.waitUntil(cacheOfflineFiles().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("message", (event) => {
@@ -102,7 +132,7 @@ self.addEventListener("activate", (event) => {
 						})
 						.map((name) => caches.delete(name)),
 				)
-			),
+			)
+			.then(() => self.clients.claim()),
 	);
-	self.clients.claim();
 });
